@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+- Changed (K-1): the `service` config (`TALARIA_SERVICE_NAME`, then `APP_NAME`) is sent as top-level `serviceName` on events and analytics; version comes from `serviceVersion` or the release.
+- Added: `Talaria::flags()` on the facade (C20).
+- Added: `scrub_fields` config (`TALARIA_SCRUB_FIELDS`, comma separated).
+- Changed: `service` (`TALARIA_SERVICE_NAME`, was `TALARIA_SERVICE`) is passed as `serviceName`.
+- Removed: `sample_rate`, `enable_tracing` and `traces_sample_rate` (`TALARIA_SAMPLE_RATE`, `TALARIA_ENABLE_TRACING`, `TALARIA_TRACES_SAMPLE_RATE`). Sampling and tracing come from the project policy; the core SDK already ignored them.
+- Removed: Horizon and Livewire integrations. Queue and request tracing cover them.
+- Added: Laravel 13 (`illuminate/support ^13`, testbench 11), tested with Guzzle 8.
+
 ## Unreleased
 
 ## 3.1.1 - 2026-12-10

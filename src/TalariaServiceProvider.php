@@ -12,9 +12,7 @@ use Talaria\Laravel\Http\Middleware\TracingMiddleware;
 use Talaria\Laravel\Integration\AuthIntegration;
 use Talaria\Laravel\Integration\ConsoleIntegration;
 use Talaria\Laravel\Integration\ExceptionIntegration;
-use Talaria\Laravel\Integration\HorizonIntegration;
 use Talaria\Laravel\Integration\HttpClientIntegration;
-use Talaria\Laravel\Integration\LivewireIntegration;
 use Talaria\Laravel\Integration\OctaneIntegration;
 use Talaria\Laravel\Integration\QueryIntegration;
 use Talaria\Laravel\Integration\QueueIntegration;
@@ -63,9 +61,7 @@ final class TalariaServiceProvider extends ServiceProvider
             'runtime' => 'laravel',
         ];
         $service = is_string($config['service'] ?? null) ? $config['service'] : '';
-        if ($service !== '') {
-            $tags['service'] = $service;
-        }
+
         if ($this->app->version()) {
             $tags['runtime_version'] = $this->app->version();
         }
@@ -78,11 +74,8 @@ final class TalariaServiceProvider extends ServiceProvider
                 ? $config['commit_sha']
                 : null,
             'minLevel' => is_string($config['min_level'] ?? null) ? $config['min_level'] : 'warning',
-            'sampleRate' => isset($config['sample_rate']) ? (float) $config['sample_rate'] : 1.0,
-            'enableTracing' => (bool) ($config['enable_tracing'] ?? false),
-            'tracesSampleRate' => isset($config['traces_sample_rate'])
-                ? (float) $config['traces_sample_rate']
-                : 0.1,
+            'serviceName' => $service !== '' ? $service : null,
+            'scrubFields' => is_array($config['scrub_fields'] ?? null) ? array_values(array_filter($config['scrub_fields'], 'is_string')) : [],
             'defaultIntegrations' => false,
             'tags' => Config::normalizeTags($tags),
         ];
@@ -144,8 +137,6 @@ final class TalariaServiceProvider extends ServiceProvider
         $this->app->make(ConsoleIntegration::class)->register();
         $this->app->make(AuthIntegration::class)->register();
         $this->app->make(OctaneIntegration::class)->register();
-        $this->app->make(HorizonIntegration::class)->register();
-        $this->app->make(LivewireIntegration::class)->register();
 
         $this->app->afterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
             if (method_exists($handler, 'reportable')) {
